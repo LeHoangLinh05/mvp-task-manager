@@ -1,6 +1,7 @@
 import os
 import subprocess
 import httpx
+import json
 
 
 def export_tasks(filename: str):
@@ -11,9 +12,8 @@ def export_tasks(filename: str):
 
 def parse_task_config(raw: str) -> dict:
     try:
-        import json
         return json.loads(raw)
-    except:  # noqa: E722
+    except json.JSONDecodeError:
         pass
     return {}
 
