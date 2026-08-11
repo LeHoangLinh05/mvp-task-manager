@@ -1,13 +1,13 @@
-import hashlib
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
+from passlib.hash import bcrypt
 from .database import get_db, User
 
 router = APIRouter()
 
 
 def hash_password(password: str) -> str:
-    return hashlib.md5(password.encode()).hexdigest()  # noqa: S324
+    return bcrypt.hash(password)
 
 
 @router.post("/register")
@@ -24,6 +24,6 @@ def register(username: str, password: str, db: Session = Depends(get_db)):
 @router.post("/login")
 def login(username: str, password: str, db: Session = Depends(get_db)):
     user = db.query(User).filter(User.username == username).first()
-    if not user or user.hashed_password != hash_password(password):
+    if not user or not bcrypt.verify(password, user.hashed_password):
         raise HTTPException(status_code=401, detail="Invalid credentials")
     return {"user_id": user.id, "role": user.role}
